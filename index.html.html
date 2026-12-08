@@ -1,0 +1,1132 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ប្រព័ន្ធកម្មង់ឥវ៉ាន់ - Order Form</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Kantumruy Pro for clean Khmer typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:ital,wght@0,300;0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Kantumruy Pro"', 'sans-serif'],
+                    },
+                    colors: {
+                        telegram: '#0088cc',
+                        telegramDark: '#0077b5',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Kantumruy Pro', sans-serif;
+            background-color: #f3f4f6;
+            padding-bottom: 96px; /* Space for sticky bottom bar */
+        }
+        /* Hide number input arrows for cleaner look */
+        input[type=number]::-webkit-inner-spin-button, 
+        input[type=number]::-webkit-outer-spin-button { 
+            -webkit-appearance: none; 
+            margin: 0; 
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        /* Custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8; 
+        }
+        /* Strict 10-column grid on tablet/desktop & preview panes (>= 768px) */
+        .catalog-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px;
+        }
+        @media (min-width: 480px) {
+            .catalog-grid {
+                grid-template-columns: repeat(3, minmax(0, 1fr));
+            }
+        }
+        @media (min-width: 768px) {
+            .catalog-grid {
+                grid-template-columns: repeat(10, minmax(0, 1fr)) !important;
+                gap: 6px !important;
+            }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-blue-100 selection:text-blue-900">
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-[2200px] mx-auto px-3 sm:px-5 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-blue-600 text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="clipboard-list" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">ប្រព័ន្ធកម្មង់ឥវ៉ាន់</h1>
+                    <p class="text-xs text-slate-500">ជ្រើសរើសមុខទំនិញ និងចំនួន រួចចុច Copy ផ្ញើ Telegram</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="openAddModal()" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-xl transition border border-blue-200">
+                    <i data-lucide="plus-circle" class="w-4 h-4"></i>
+                    <span>បន្ថែមទំនិញថ្មី</span>
+                </button>
+                <button onclick="confirmClearQuantities()" title="សម្អាតចំនួនកម្មង់ទាំងអស់" class="inline-flex items-center gap-1.5 px-3 py-2 text-xs sm:text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">សម្អាតចំនួន</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Container -->
+    <main class="max-w-[2200px] mx-auto px-3 sm:px-5 pt-5 space-y-5">
+
+        <!-- Customer / Requester Information Card -->
+        <section class="bg-white rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200/80">
+            <div class="flex items-center gap-2 mb-3 text-slate-800 font-semibold text-sm sm:text-base">
+                <i data-lucide="user-check" class="w-4 h-4 text-blue-600"></i>
+                <h2>ព័ត៌មានអ្នកកម្មង់ (Customer / Requester Info)</h2>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label for="customerName" class="block text-xs font-medium text-slate-600 mb-1">ឈ្មោះអ្នកកម្មង់ / ជាង / ហាង</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                            <i data-lucide="user" class="w-4 h-4"></i>
+                        </span>
+                        <input type="text" id="customerName" oninput="saveCustomerInfo()" placeholder="ឧ. ជាង សុខា / ហាង ABC..." 
+                            class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                    </div>
+                </div>
+                <div>
+                    <label for="customerNote" class="block text-xs font-medium text-slate-600 mb-1">លេខទូរស័ព្ទ / ទីតាំង / កំណត់ចំណាំ</label>
+                    <div class="relative">
+                        <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400">
+                            <i data-lucide="phone" class="w-4 h-4"></i>
+                        </span>
+                        <input type="text" id="customerNote" oninput="saveCustomerInfo()" placeholder="ឧ. 012 345 678 / ផ្ញើតាមវីរៈប៊ុនថាំ..." 
+                            class="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Search & Category Filter Bar -->
+        <section class="flex flex-col sm:flex-row gap-3 justify-between items-stretch sm:items-center">
+            <!-- Search Input -->
+            <div class="relative flex-1 max-w-md">
+                <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400">
+                    <i data-lucide="search" class="w-4 h-4"></i>
+                </span>
+                <input type="text" id="searchInput" oninput="renderProducts()" placeholder="ស្វែងរកតាមឈ្មោះ ឬ កូដទំនិញ (SKU)..." 
+                    class="w-full pl-10 pr-9 py-2.5 bg-white border border-slate-200 rounded-xl text-sm shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 transition">
+                <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-600">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Category Filter Pills -->
+            <div id="categoryFilters" class="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+                <!-- Populated dynamically by JS -->
+            </div>
+        </section>
+
+        <!-- Toggle: Show Only Selected Items -->
+        <div class="flex items-center justify-between text-xs sm:text-sm text-slate-600 px-1">
+            <span id="itemCountLabel">បង្ហាញមុខទំនិញទាំងអស់</span>
+            <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" id="onlySelectedToggle" onchange="renderProducts()" class="w-4 h-4 rounded text-blue-600 focus:ring-blue-500 border-slate-300">
+                <span class="font-medium text-slate-700">បង្ហាញតែមុខទំនិញដែលបានជ្រើសរើស</span>
+            </label>
+        </div>
+
+        <!-- Product Grid (10 items per row on screens >= 768px) -->
+        <section id="productGrid" class="catalog-grid">
+            <!-- Product cards injected here -->
+        </section>
+
+        <!-- Empty State (when search yields no results) -->
+        <div id="emptyState" class="hidden bg-white rounded-2xl p-10 text-center border border-slate-200">
+            <div class="w-14 h-14 bg-slate-100 text-slate-400 rounded-full flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="package-search" class="w-7 h-7"></i>
+            </div>
+            <h3 class="text-base font-semibold text-slate-800">រកមិនឃើញមុខទំនិញទេ</h3>
+            <p class="text-sm text-slate-500 mt-1">សូមព្យាយាមស្វែងរកពាក្យផ្សេង ឬបន្ថែមមុខទំនិញថ្មី។</p>
+            <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-blue-50 text-blue-600 text-sm font-medium rounded-xl hover:bg-blue-100 transition">
+                បង្ហាញទំនិញទាំងអស់វិញ
+            </button>
+        </div>
+
+        <!-- Footer Info & Reset Sample Data -->
+        <footer class="pt-4 pb-6 text-center text-xs text-slate-400 flex flex-col sm:flex-row items-center justify-center gap-2">
+            <span>ទិន្នន័យត្រូវបានរក្សាទុកដោយស្វ័យប្រវត្តិក្នុង Browser របស់អ្នក។</span>
+            <button onclick="resetToDefaultCatalog()" class="text-slate-500 underline hover:text-red-500 transition">
+                ស្តារបញ្ជីទំនិញគំរូដើមឡើងវិញ
+            </button>
+        </footer>
+    </main>
+
+    <!-- Sticky Bottom Summary Bar -->
+    <div class="fixed bottom-0 inset-x-0 bg-white/95 backdrop-blur-md border-t border-slate-200 shadow-[0_-4px_20px_rgba(0,0,0,0.06)] z-30">
+        <div class="max-w-[2200px] mx-auto px-3 sm:px-5 py-3 flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 sm:gap-5">
+                <div class="flex items-center gap-2">
+                    <span class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center font-bold text-sm" id="badgeSkuCount">0</span>
+                    <div class="leading-tight">
+                        <span class="block text-[11px] text-slate-500">ចំនួនមុខទំនិញ</span>
+                        <span class="text-xs sm:text-sm font-bold text-slate-800"><span id="totalSkuText">0</span> មុខ</span>
+                    </div>
+                </div>
+                <div class="h-7 w-px bg-slate-200"></div>
+                <div class="leading-tight">
+                    <span class="block text-[11px] text-slate-500">បរិមាណសរុប</span>
+                    <span class="text-sm sm:text-base font-bold text-blue-600"><span id="totalQtyText">0</span> <span class="text-xs font-normal text-slate-500">ឯកតា</span></span>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="quickCopyTelegram()" id="quickCopyBtn" class="hidden md:inline-flex items-center gap-2 px-4 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-800 text-sm font-semibold rounded-xl transition">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>Copy ភ្លាមៗ</span>
+                </button>
+                <button onclick="openSummaryModal()" class="inline-flex items-center gap-2 px-4 sm:px-6 py-2.5 bg-telegram hover:bg-telegramDark text-white text-sm font-semibold rounded-xl shadow-sm shadow-blue-500/20 transition active:scale-[0.98]">
+                    <i data-lucide="send" class="w-4 h-4"></i>
+                    <span>ពិនិត្យ & Copy ផ្ញើ Telegram</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 1: Order Summary & Copy for Telegram -->
+    <div id="summaryModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-lg w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-fade-in">
+            <!-- Modal Header -->
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-8 h-8 rounded-lg bg-telegram/10 text-telegram flex items-center justify-center">
+                        <i data-lucide="file-check-2" class="w-5 h-5"></i>
+                    </div>
+                    <h3 class="font-bold text-slate-900 text-base">សង្ខេបបញ្ជីកម្មង់ឥវ៉ាន់</h3>
+                </div>
+                <button onclick="closeSummaryModal()" class="p-1.5 text-slate-400 hover:text-slate-600 hover:bg-slate-200/60 rounded-lg transition">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Body -->
+            <div class="p-5 overflow-y-auto space-y-4 flex-1">
+                <div id="emptyOrderWarning" class="hidden py-8 text-center">
+                    <div class="w-12 h-12 rounded-full bg-amber-50 text-amber-500 flex items-center justify-center mx-auto mb-2">
+                        <i data-lucide="shopping-cart" class="w-6 h-6"></i>
+                    </div>
+                    <p class="text-sm font-medium text-slate-700">អ្នកមិនទាន់បានជ្រើសរើសចំនួនឥវ៉ាន់នៅឡើយទេ!</p>
+                    <p class="text-xs text-slate-500 mt-1">សូមបិទផ្ទាំងនេះ រួចចុចបូក (+) ឬវាយបញ្ចូលចំនួនឥវ៉ាន់ដែលត្រូវការ។</p>
+                </div>
+
+                <div id="orderPreviewContainer" class="space-y-4">
+                    <!-- Visual List of Selected Items -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-slate-500 uppercase tracking-wider">បញ្ជីមុខទំនិញដែលបានជ្រើសរើស</span>
+                            <span class="text-xs font-medium text-blue-600" id="modalSummaryBadge">0 មុខ</span>
+                        </div>
+                        <div id="selectedItemsList" class="divide-y divide-slate-100 border border-slate-200 rounded-xl max-h-48 overflow-y-auto bg-white">
+                            <!-- Selected items rows -->
+                        </div>
+                    </div>
+
+                    <!-- Formatted Text for Telegram -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5">
+                            <label class="text-xs font-semibold text-slate-600 flex items-center gap-1.5">
+                                <i data-lucide="message-square" class="w-3.5 h-3.5 text-telegram"></i>
+                                ទម្រង់អក្សរសម្រាប់ផ្ញើចូល Telegram
+                            </label>
+                            <span class="text-[11px] text-slate-400">អាចកែសម្រួលបន្ថែមក្នុងប្រអប់នេះបាន</span>
+                        </div>
+                        <textarea id="telegramTextOutput" rows="8" class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-xs sm:text-sm font-mono text-slate-800 focus:bg-white focus:outline-none focus:ring-2 focus:ring-telegram/30 focus:border-telegram leading-relaxed"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal Footer Actions -->
+            <div id="summaryModalFooter" class="px-5 py-3.5 border-t border-slate-100 bg-slate-50 flex flex-wrap gap-2">
+                <button onclick="exportOrderCSV()" class="flex-1 min-w-[120px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 text-xs sm:text-sm font-semibold rounded-xl transition">
+                    <i data-lucide="download" class="w-4 h-4 text-emerald-600"></i>
+                    <span>Excel (CSV)</span>
+                </button>
+                <a id="directTelegramShareLink" href="#" target="_blank" rel="noopener noreferrer" onclick="prepareTelegramShareLink()" class="flex-1 min-w-[120px] inline-flex items-center justify-center gap-1.5 px-3 py-2.5 bg-sky-50 hover:bg-sky-100 text-telegram border border-sky-200 text-xs sm:text-sm font-semibold rounded-xl transition">
+                    <i data-lucide="external-link" class="w-4 h-4"></i>
+                    <span>បើក Telegram</span>
+                </a>
+                <button onclick="copyTelegramText()" id="modalCopyBtn" class="w-full sm:w-auto sm:flex-[1.5] inline-flex items-center justify-center gap-2 px-5 py-2.5 bg-telegram hover:bg-telegramDark text-white text-sm font-semibold rounded-xl shadow-sm transition">
+                    <i data-lucide="copy" class="w-4 h-4"></i>
+                    <span>Copy បញ្ជីផ្ញើ Telegram</span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL 2: Add / Edit Product Item -->
+    <div id="addProductModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-md w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50/70">
+                <h3 id="productModalTitle" class="font-bold text-slate-900 text-base flex items-center gap-2">
+                    <i data-lucide="package-plus" class="w-5 h-5 text-blue-600"></i>
+                    <span>បន្ថែមមុខទំនិញថ្មីចូលបញ្ជី</span>
+                </h3>
+                <button onclick="closeProductModal()" class="p-1.5 text-slate-400 hover:text-slate-600 rounded-lg">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="productForm" onsubmit="handleSaveProduct(event)" class="p-5 space-y-3.5 overflow-y-auto">
+                <input type="hidden" id="editProductId" value="">
+
+                <!-- Live Image Preview Box -->
+                <div class="flex items-center gap-3.5 p-3 bg-slate-50 rounded-xl border border-slate-200/80">
+                    <img id="productImagePreview" src="https://placehold.co/200x150/e2e8f0/475569?text=Preview" alt="រូបភាពគំរូ" class="w-20 h-16 rounded-lg object-cover bg-white border border-slate-200 shrink-0">
+                    <div class="text-xs text-slate-500 leading-relaxed">
+                        <p class="font-semibold text-slate-700">រូបភាពមុខទំនិញ</p>
+                        <p>អ្នកអាចជ្រើសរើសរូបភាពពីទូរស័ព្ទ/កុំព្យូទ័រ ឬបិទភ្ជាប់ Link រូបភាពខាងក្រោម។</p>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">កូដទំនិញ (SKU) *</label>
+                        <input type="text" id="prodSku" required placeholder="ឧ. LED-12V-20A" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-medium text-slate-700 mb-1">ឯកតា (Unit) *</label>
+                        <input type="text" id="prodUnit" required value="ដុំ" placeholder="ឧ. ដុំ, ឈុត, ម៉ែត្រ" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">ឈ្មោះមុខទំនិញ *</label>
+                    <input type="text" id="prodName" required placeholder="ឧ. ដុំភ្លើង 12V 20A ការពារទឹក" class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">ប្រភេទ (Category)</label>
+                    <input type="text" id="prodCategory" list="categorySuggestions" value="គ្រឿងបន្លាស់" placeholder="ជ្រើសរើស ឬវាយប្រភេទថ្មី..." class="w-full px-3 py-2 border border-slate-200 rounded-xl text-sm bg-white focus:outline-none focus:border-blue-500">
+                    <datalist id="categorySuggestions">
+                        <option value="គ្រឿងបន្លាស់">
+                        <option value="អំពូល និងភ្លើង">
+                        <option value="សម្ភារៈទូទៅ">
+                    </datalist>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-medium text-slate-700 mb-1">ជ្រើសរើសរូបភាពថ្មី (Upload Image)</label>
+                    <input type="file" id="prodImageFile" accept="image/*" onchange="handleImageFilePreview(event)" class="w-full text-xs text-slate-500 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-200 rounded-xl p-1">
+                    <p class="text-[11px] text-slate-400 mt-1.5">ឬប្រើ Link រូបភាព (Image URL)៖</p>
+                    <input type="text" id="prodImageUrl" oninput="handleImageUrlPreview(this.value)" placeholder="https://..." class="mt-1 w-full px-3 py-1.5 border border-slate-200 rounded-xl text-xs focus:outline-none focus:border-blue-500">
+                </div>
+
+                <div class="pt-2 flex justify-end gap-2">
+                    <button type="button" onclick="closeProductModal()" class="px-4 py-2 text-sm font-medium text-slate-600 bg-slate-100 hover:bg-slate-200 rounded-xl transition">បោះបង់</button>
+                    <button type="submit" id="saveProductBtn" class="px-5 py-2 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 rounded-xl shadow-sm transition">រក្សាទុកទំនិញ</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL 3: Custom Delete Confirmation Modal -->
+    <div id="deleteConfirmModal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs z-50 hidden items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-sm w-full p-5 shadow-2xl text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-red-50 text-red-600 flex items-center justify-center mx-auto">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 class="text-base font-bold text-slate-900">បញ្ជាក់ការលុបមុខទំនិញ</h3>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">
+                    តើអ្នកពិតជាចង់លុប <span id="deleteTargetName" class="font-semibold text-slate-800"></span> ចេញពីបញ្ជីមែនទេ?
+                </p>
+            </div>
+            <div class="flex gap-2.5 pt-1">
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2.5 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-semibold rounded-xl transition">
+                    បោះបង់
+                </button>
+                <button type="button" onclick="executeDeleteProduct()" class="flex-1 py-2.5 px-4 bg-red-600 hover:bg-red-700 text-white text-sm font-semibold rounded-xl shadow-sm transition">
+                    បាទ/ចាស លុបចោល
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification (No alert() used!) -->
+    <div id="toast" class="fixed top-20 right-4 z-50 transform transition-all duration-300 translate-x-full opacity-0 pointer-events-none">
+        <div class="bg-slate-900 text-white px-4 py-3 rounded-xl shadow-lg flex items-center gap-2.5 text-sm font-medium">
+            <i data-lucide="check-circle-2" class="w-5 h-5 text-emerald-400"></i>
+            <span id="toastMessage">បាន Copy បញ្ជីរួចរាល់!</span>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. DEFAULT SAMPLE CATALOG DATA
+        // ==========================================
+        const DEFAULT_PRODUCTS = [
+            {
+                id: 'p1',
+                sku: 'FA03DR-35S',
+                name: 'ប្រដាប់ទប់ទ្វារ (Door Closer) FA03DR-35S',
+                category: 'គ្រឿងបន្លាស់',
+                unit: 'ឈុត',
+                image: 'https://placehold.co/400x300/e2e8f0/1e293b?text=FA03DR-35S%0ADoor+Closer'
+            },
+            {
+                id: 'p2',
+                sku: 'FA01DR-25S',
+                name: 'ប្រដាប់ទប់ទ្វារខ្នាតតូច FA01DR-25S',
+                category: 'គ្រឿងបន្លាស់',
+                unit: 'ឈុត',
+                image: 'https://placehold.co/400x300/e2e8f0/1e293b?text=FA01DR-25S%0ADoor+Closer'
+            },
+            {
+                id: 'p3',
+                sku: 'LED-12V-16.6A',
+                name: 'ដុំភ្លើង LED Power Supply 12V 16.6A (200W)',
+                category: 'អំពូល និងភ្លើង',
+                unit: 'ដុំ',
+                image: 'https://placehold.co/400x300/dbeafe/1e3a8a?text=LED+12V+16.6A%0APower+Supply'
+            },
+            {
+                id: 'p4',
+                sku: 'LED-STR-5050W',
+                name: 'ខ្សែភ្លើង LED Strip 5050 ពណ៌ស (5m/ដុំ)',
+                category: 'អំពូល និងភ្លើង',
+                unit: 'ដុំ',
+                image: 'https://placehold.co/400x300/fef3c7/92400e?text=LED+Strip+5050%0AWhite+5m'
+            },
+            {
+                id: 'p5',
+                sku: 'HNG-SS304-4IN',
+                name: 'ត្រចៀកទ្វារអ៊ីណុក 304 ខ្នាត 4 អ៊ីញ',
+                category: 'គ្រឿងបន្លាស់',
+                unit: 'គូ',
+                image: 'https://placehold.co/400x300/f1f5f9/334155?text=Hinge+SS304%0A4+Inch'
+            },
+            {
+                id: 'p6',
+                sku: 'LCK-MORT-09',
+                name: 'សោទ្វារឈើ/អាលុយមីញ៉ូម ឈុតពេញ',
+                category: 'គ្រឿងបន្លាស់',
+                unit: 'ឈុត',
+                image: 'https://placehold.co/400x300/e0e7ff/3730a3?text=Door+Lock+Set%0ALCK-MORT-09'
+            },
+            {
+                id: 'p7',
+                sku: 'SIL-GP-WHT',
+                name: 'កាវស៊ីលីកូនពណ៌ស (Silicone Sealant)',
+                category: 'សម្ភារៈទូទៅ',
+                unit: 'ដប',
+                image: 'https://placehold.co/400x300/dcfce7/166534?text=Silicone+White%0A300ml'
+            },
+            {
+                id: 'p8',
+                sku: 'SCR-GYP-25MM',
+                name: 'វីសខ្មៅ 2.5 ហ៊ុន (១ប្រអប់)',
+                category: 'សម្ភារៈទូទៅ',
+                unit: 'ប្រអប់',
+                image: 'https://placehold.co/400x300/f3e8ff/581c87?text=Black+Screws%0A25mm+Box'
+            },
+            {
+                id: 'p9',
+                sku: 'WIR-2X1.5-100M',
+                name: 'ខ្សែភ្លើងភ្លោះ 2x1.5mm (១ដុំ 100m)',
+                category: 'អំពូល និងភ្លើង',
+                unit: 'ដុំ',
+                image: 'https://placehold.co/400x300/fee2e2/991b1b?text=Wire+2x1.5mm%0A100m+Roll'
+            },
+            {
+                id: 'p10',
+                sku: 'STP-ALU-2M',
+                name: 'ជើងអាលុយមីញ៉ូមដាក់ខ្សែភ្លើង LED 2m',
+                category: 'អំពូល និងភ្លើង',
+                unit: 'ដើម',
+                image: 'https://placehold.co/400x300/e0f2fe/075985?text=LED+Aluminum%0AProfile+2m'
+            }
+        ];
+
+        // ==========================================
+        // 2. APPLICATION STATE
+        // ==========================================
+        let products = [];
+        let cart = {}; // { productId: quantity }
+        let selectedCategory = 'ទាំងអស់';
+
+        // Initialize App on Load
+        document.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderCategoryFilters();
+            renderProducts();
+            updateTotalsUI();
+            lucide.createIcons();
+        });
+
+        // Load data from localStorage
+        function loadState() {
+            try {
+                const savedProducts = localStorage.getItem('kh_order_products_v1');
+                products = savedProducts ? JSON.parse(savedProducts) : [...DEFAULT_PRODUCTS];
+
+                const savedCart = localStorage.getItem('kh_order_cart_v1');
+                cart = savedCart ? JSON.parse(savedCart) : {};
+
+                const savedCustomer = localStorage.getItem('kh_order_customer_v1');
+                if (savedCustomer) {
+                    const info = JSON.parse(savedCustomer);
+                    document.getElementById('customerName').value = info.name || '';
+                    document.getElementById('customerNote').value = info.note || '';
+                }
+            } catch (e) {
+                console.error('Error loading state:', e);
+                products = [...DEFAULT_PRODUCTS];
+                cart = {};
+            }
+        }
+
+        function saveProducts() {
+            localStorage.setItem('kh_order_products_v1', JSON.stringify(products));
+        }
+
+        function saveCart() {
+            localStorage.setItem('kh_order_cart_v1', JSON.stringify(cart));
+        }
+
+        function saveCustomerInfo() {
+            const info = {
+                name: document.getElementById('customerName').value,
+                note: document.getElementById('customerNote').value
+            };
+            localStorage.setItem('kh_order_customer_v1', JSON.stringify(info));
+        }
+
+        // ==========================================
+        // 3. RENDERING CATALOG & FILTERS
+        // ==========================================
+        function renderCategoryFilters() {
+            const categories = ['ទាំងអស់', ...new Set(products.map(p => p.category))];
+            const container = document.getElementById('categoryFilters');
+            container.innerHTML = categories.map(cat => {
+                const isActive = cat === selectedCategory;
+                return `
+                    <button onclick="setCategory('${cat}')" 
+                        class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition ${
+                            isActive 
+                            ? 'bg-slate-800 text-white shadow-xs' 
+                            : 'bg-white text-slate-600 border border-slate-200 hover:bg-slate-50'
+                        }">
+                        ${cat}
+                    </button>
+                `;
+            }).join('');
+        }
+
+        function setCategory(cat) {
+            selectedCategory = cat;
+            renderCategoryFilters();
+            renderProducts();
+        }
+
+        function clearSearch() {
+            document.getElementById('searchInput').value = '';
+            renderProducts();
+        }
+
+        function resetFilters() {
+            selectedCategory = 'ទាំងអស់';
+            document.getElementById('searchInput').value = '';
+            document.getElementById('onlySelectedToggle').checked = false;
+            renderCategoryFilters();
+            renderProducts();
+        }
+
+        function renderProducts() {
+            const searchQuery = document.getElementById('searchInput').value.trim().toLowerCase();
+            const onlySelected = document.getElementById('onlySelectedToggle').checked;
+            const clearBtn = document.getElementById('clearSearchBtn');
+            
+            if (searchQuery.length > 0) {
+                clearBtn.classList.remove('hidden');
+            } else {
+                clearBtn.classList.add('hidden');
+            }
+
+            const filtered = products.filter(item => {
+                const matchesCategory = selectedCategory === 'ទាំងអស់' || item.category === selectedCategory;
+                const matchesSearch = item.name.toLowerCase().includes(searchQuery) || 
+                                      item.sku.toLowerCase().includes(searchQuery);
+                const qty = cart[item.id] || 0;
+                const matchesSelected = !onlySelected || qty > 0;
+                return matchesCategory && matchesSearch && matchesSelected;
+            });
+
+            const grid = document.getElementById('productGrid');
+            const emptyState = document.getElementById('emptyState');
+            const countLabel = document.getElementById('itemCountLabel');
+
+            countLabel.textContent = `បង្ហាញ ${filtered.length} នៃ ${products.length} មុខទំនិញ`;
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(item => {
+                const qty = cart[item.id] || 0;
+                const isSelected = qty > 0;
+                const fallbackImg = `https://placehold.co/400x300/e2e8f0/475569?text=${encodeURIComponent(item.sku)}`;
+
+                return `
+                    <div id="card-${item.id}" class="bg-white rounded-lg border transition-all duration-200 flex flex-col overflow-hidden min-w-0 ${
+                        isSelected 
+                        ? 'border-blue-500 ring-2 ring-blue-500/15 bg-blue-50/20 shadow-md' 
+                        : 'border-slate-200/90 shadow-2xs hover:border-slate-300'
+                    }">
+                        <!-- Product Image Container -->
+                        <div class="relative aspect-square bg-slate-100 overflow-hidden group">
+                            <img src="${item.image}" alt="${item.name}" 
+                                onerror="this.onerror=null;this.src='${fallbackImg}';"
+                                class="w-full h-full object-cover object-center group-hover:scale-105 transition-transform duration-300">
+                            
+                            <!-- SKU Badge -->
+                            <span class="absolute top-1 left-1 px-1 py-0.5 bg-slate-900/80 backdrop-blur-xs text-white text-[8px] font-mono font-semibold rounded tracking-tight shadow-2xs max-w-[46%] truncate">
+                                ${item.sku}
+                            </span>
+
+                            <!-- Edit & Delete Action Buttons (Top-Right) -->
+                            <div class="absolute top-1 right-1 flex items-center gap-0.5 z-10">
+                                <button type="button" onclick="openEditModal('${item.id}')" title="កែប្រែទំនិញ" 
+                                    class="inline-flex items-center justify-center p-1 bg-white/95 hover:bg-blue-600 text-slate-700 hover:text-white rounded shadow-2xs border border-slate-200/80 transition active:scale-95">
+                                    <i data-lucide="pencil" class="w-2.5 h-2.5"></i>
+                                </button>
+                                <button type="button" onclick="promptDeleteProduct('${item.id}')" title="លុបទំនិញ" 
+                                    class="inline-flex items-center justify-center p-1 bg-white/95 hover:bg-red-600 text-slate-600 hover:text-white rounded shadow-2xs border border-slate-200/80 transition active:scale-95">
+                                    <i data-lucide="trash-2" class="w-2.5 h-2.5"></i>
+                                </button>
+                            </div>
+
+                            <!-- Selected Qty Badge (Bottom-Left of Image) -->
+                            ${isSelected ? `
+                                <span class="absolute bottom-1 left-1 px-1 py-0.5 bg-blue-600 text-white text-[9px] font-bold rounded shadow-2xs truncate max-w-[90%]">
+                                    ${qty} ${item.unit}
+                                </span>
+                            ` : ''}
+                        </div>
+
+                        <!-- Product Details & Quantity Controls -->
+                        <div class="p-1.5 flex-1 flex flex-col justify-between gap-1 min-w-0">
+                            <div class="min-w-0">
+                                <div class="text-[8px] text-slate-400 font-medium truncate">${item.category}</div>
+                                <h3 class="font-semibold text-slate-800 text-[10px] leading-tight line-clamp-2" title="${item.name}">
+                                    ${item.name}
+                                </h3>
+                            </div>
+
+                            <!-- Quantity Input Row -->
+                            <div class="pt-1 border-t border-slate-100 flex items-center justify-between gap-0.5 min-w-0">
+                                <span class="text-[9px] font-medium text-slate-500 truncate">${item.unit}</span>
+                                
+                                <div class="flex items-center bg-slate-100 rounded p-0.5 border border-slate-200/80 shrink-0">
+                                    <button type="button" onclick="updateQuantity('${item.id}', -1)" 
+                                        class="w-4 h-4 rounded-xs bg-white text-slate-700 hover:bg-slate-50 active:scale-95 flex items-center justify-center shadow-2xs transition font-bold text-[10px] select-none">
+                                        −
+                                    </button>
+                                    
+                                    <input type="number" min="0" value="${qty}" 
+                                        onchange="setExactQuantity('${item.id}', this.value)"
+                                        onfocus="this.select()"
+                                        aria-label="ចំនួនសម្រាប់ ${item.name}"
+                                        class="w-5 text-center bg-transparent font-bold text-[10px] text-slate-900 focus:outline-none">
+                                    
+                                    <button type="button" onclick="updateQuantity('${item.id}', 1)" 
+                                        class="w-4 h-4 rounded-xs bg-blue-600 text-white hover:bg-blue-700 active:scale-95 flex items-center justify-center shadow-2xs transition font-bold text-[10px] select-none">
+                                        +
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // ==========================================
+        // 4. QUANTITY MANAGEMENT
+        // ==========================================
+        function updateQuantity(productId, delta) {
+            const current = cart[productId] || 0;
+            const next = Math.max(0, current + delta);
+            if (next === 0) {
+                delete cart[productId];
+            } else {
+                cart[productId] = next;
+            }
+            saveCart();
+            renderProducts();
+            updateTotalsUI();
+        }
+
+        function setExactQuantity(productId, rawValue) {
+            const parsed = parseInt(rawValue, 10);
+            if (isNaN(parsed) || parsed <= 0) {
+                delete cart[productId];
+            } else {
+                cart[productId] = parsed;
+            }
+            saveCart();
+            renderProducts();
+            updateTotalsUI();
+        }
+
+        function updateTotalsUI() {
+            const selectedEntries = Object.entries(cart).filter(([_, qty]) => qty > 0);
+            const skuCount = selectedEntries.length;
+            const totalQty = selectedEntries.reduce((sum, [_, qty]) => sum + qty, 0);
+
+            document.getElementById('badgeSkuCount').textContent = skuCount;
+            document.getElementById('totalSkuText').textContent = skuCount;
+            document.getElementById('totalQtyText').textContent = totalQty;
+        }
+
+        function confirmClearQuantities() {
+            if (Object.keys(cart).length === 0) {
+                showToast('មិនមានចំនួនកម្មង់ត្រូវសម្អាតទេ');
+                return;
+            }
+            cart = {};
+            saveCart();
+            renderProducts();
+            updateTotalsUI();
+            showToast('បានសម្អាតចំនួនកម្មង់ទាំងអស់រួចរាល់');
+        }
+
+        // ==========================================
+        // 5. TELEGRAM SUMMARY & COPY LOGIC
+        // ==========================================
+        function generateTelegramMessage() {
+            const customerName = document.getElementById('customerName').value.trim() || 'មិនបានបញ្ជាក់';
+            const customerNote = document.getElementById('customerNote').value.trim();
+            
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('km-KH', { year: 'numeric', month: 'short', day: 'numeric' });
+            const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+
+            const selectedItems = products.filter(p => (cart[p.id] || 0) > 0);
+            let totalUnits = 0;
+
+            let lines = [];
+            lines.push(`📋 បញ្ជីកម្មង់ឥវ៉ាន់ (ORDER LIST)`);
+            lines.push(`📅 កាលបរិច្ឆេទ៖ ${dateStr} (${timeStr})`);
+            lines.push(`👤 អ្នកកម្មង់៖ ${customerName}`);
+            if (customerNote) {
+                lines.push(`📝 ចំណាំ/ទូរស័ព្ទ៖ ${customerNote}`);
+            }
+            lines.push(`--------------------------------`);
+
+            selectedItems.forEach((item, index) => {
+                const qty = cart[item.id];
+                totalUnits += qty;
+                lines.push(`${index + 1}. [${item.sku}] ${item.name}`);
+                lines.push(`   👉 ចំនួន៖ ${qty} ${item.unit}`);
+            });
+
+            lines.push(`--------------------------------`);
+            lines.push(`📦 សរុបមុខទំនិញ៖ ${selectedItems.length} មុខ`);
+            lines.push(`🔢 បរិមាណសរុប៖ ${totalUnits} ឯកតា`);
+
+            return lines.join('\n');
+        }
+
+        function openSummaryModal() {
+            const selectedItems = products.filter(p => (cart[p.id] || 0) > 0);
+            const modal = document.getElementById('summaryModal');
+            const emptyWarning = document.getElementById('emptyOrderWarning');
+            const previewContainer = document.getElementById('orderPreviewContainer');
+            const footer = document.getElementById('summaryModalFooter');
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+
+            if (selectedItems.length === 0) {
+                emptyWarning.classList.remove('hidden');
+                previewContainer.classList.add('hidden');
+                footer.classList.add('hidden');
+            } else {
+                emptyWarning.classList.add('hidden');
+                previewContainer.classList.remove('hidden');
+                footer.classList.remove('hidden');
+
+                document.getElementById('modalSummaryBadge').textContent = `${selectedItems.length} មុខ`;
+                
+                const listEl = document.getElementById('selectedItemsList');
+                listEl.innerHTML = selectedItems.map((item, idx) => {
+                    const qty = cart[item.id];
+                    return `
+                        <div class="p-2.5 flex items-center justify-between gap-3 text-xs sm:text-sm">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <img src="${item.image}" class="w-10 h-10 rounded-lg object-cover bg-slate-100 shrink-0" onerror="this.style.display='none'">
+                                <div class="truncate">
+                                    <span class="font-mono text-[11px] font-semibold text-blue-600 block">${item.sku}</span>
+                                    <span class="font-medium text-slate-800 truncate block">${item.name}</span>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 bg-blue-50 text-blue-700 font-bold rounded-lg shrink-0">
+                                ${qty} ${item.unit}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+
+                document.getElementById('telegramTextOutput').value = generateTelegramMessage();
+            }
+            lucide.createIcons();
+        }
+
+        function closeSummaryModal() {
+            const modal = document.getElementById('summaryModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function copyTextToClipboard(text) {
+            // Reliable fallback using textarea + execCommand for iframe compatibility
+            const tempTextArea = document.createElement('textarea');
+            tempTextArea.value = text;
+            tempTextArea.style.position = 'fixed';
+            tempTextArea.style.left = '-9999px';
+            document.body.appendChild(tempTextArea);
+            tempTextArea.select();
+            try {
+                document.execCommand('copy');
+                showToast('បាន Copy បញ្ជីរួចរាល់! អាច Paste ក្នុង Telegram បានភ្លាម');
+            } catch (err) {
+                showToast('មិនអាច Copy ដោយស្វ័យប្រវត្តិបានទេ សូម Select រួច Copy ដោយដៃ');
+            }
+            document.body.removeChild(tempTextArea);
+        }
+
+        function copyTelegramText() {
+            const text = document.getElementById('telegramTextOutput').value;
+            copyTextToClipboard(text);
+        }
+
+        function quickCopyTelegram() {
+            const selectedItems = products.filter(p => (cart[p.id] || 0) > 0);
+            if (selectedItems.length === 0) {
+                showToast('សូមជ្រើសរើសចំនួនឥវ៉ាន់យ៉ាងតិច ១ មុខជាមុនសិន!');
+                return;
+            }
+            const text = generateTelegramMessage();
+            copyTextToClipboard(text);
+        }
+
+        function prepareTelegramShareLink() {
+            const text = document.getElementById('telegramTextOutput').value;
+            const shareUrl = `https://t.me/share/url?url=${encodeURIComponent(' ')}&text=${encodeURIComponent(text)}`;
+            document.getElementById('directTelegramShareLink').href = shareUrl;
+        }
+
+        // Export Order to Excel-compatible CSV (with UTF-8 BOM for Khmer text)
+        function exportOrderCSV() {
+            const selectedItems = products.filter(p => (cart[p.id] || 0) > 0);
+            if (selectedItems.length === 0) return;
+
+            const customerName = document.getElementById('customerName').value.trim() || 'N/A';
+            const customerNote = document.getElementById('customerNote').value.trim() || '';
+            const dateStr = new Date().toISOString().slice(0, 10);
+
+            let csvRows = [
+                ['បញ្ជីកម្មង់ឥវ៉ាន់ (Order List)'],
+                ['អ្នកកម្មង់:', customerName, 'ចំណាំ:', customerNote, 'កាលបរិច្ឆេទ:', dateStr],
+                [],
+                ['ល.រ', 'កូដទំនិញ (SKU)', 'ឈ្មោះមុខទំនិញ', 'ប្រភេទ', 'ចំនួនកម្មង់', 'ឯកតា']
+            ];
+
+            selectedItems.forEach((item, index) => {
+                csvRows.push([
+                    index + 1,
+                    `"${item.sku}"`,
+                    `"${item.name.replace(/"/g, '""')}"`,
+                    `"${item.category}"`,
+                    cart[item.id],
+                    `"${item.unit}"`
+                ]);
+            });
+
+            const csvContent = '\uFEFF' + csvRows.map(e => e.join(',')).join('\n');
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            
+            const link = document.createElement('a');
+            link.href = url;
+            link.setAttribute('download', `Order_${customerName.replace(/\s+/g, '_')}_${dateStr}.csv`);
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+
+            showToast('បានទាញយកឯកសារ Excel (CSV) រួចរាល់!');
+        }
+
+        // ==========================================
+        // 6. ADD / EDIT / DELETE PRODUCT MODAL
+        // ==========================================
+        let pendingUploadedDataUrl = null;
+        let pendingDeleteProductId = null;
+
+        function openAddModal() {
+            pendingUploadedDataUrl = null;
+            document.getElementById('productForm').reset();
+            document.getElementById('editProductId').value = '';
+            document.getElementById('prodUnit').value = 'ដុំ';
+            document.getElementById('prodCategory').value = 'គ្រឿងបន្លាស់';
+            document.getElementById('productImagePreview').src = 'https://placehold.co/200x150/e2e8f0/475569?text=New+Item';
+            
+            document.getElementById('productModalTitle').innerHTML = `
+                <i data-lucide="package-plus" class="w-5 h-5 text-blue-600"></i>
+                <span>បន្ថែមមុខទំនិញថ្មីចូលបញ្ជី</span>
+            `;
+            document.getElementById('saveProductBtn').textContent = 'រក្សាទុកទំនិញ';
+
+            const modal = document.getElementById('addProductModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function openEditModal(productId) {
+            const product = products.find(p => p.id === productId);
+            if (!product) return;
+
+            pendingUploadedDataUrl = null;
+            document.getElementById('productForm').reset();
+            document.getElementById('editProductId').value = product.id;
+            document.getElementById('prodSku').value = product.sku;
+            document.getElementById('prodUnit').value = product.unit;
+            document.getElementById('prodName').value = product.name;
+            document.getElementById('prodCategory').value = product.category || 'គ្រឿងបន្លាស់';
+            
+            // Populate URL input only if it's an external URL (not a long base64 string)
+            if (product.image && !product.image.startsWith('data:')) {
+                document.getElementById('prodImageUrl').value = product.image;
+            } else {
+                document.getElementById('prodImageUrl').value = '';
+            }
+            
+            document.getElementById('productImagePreview').src = product.image;
+
+            document.getElementById('productModalTitle').innerHTML = `
+                <i data-lucide="pencil" class="w-5 h-5 text-blue-600"></i>
+                <span>កែប្រែព័ត៌មានមុខទំនិញ</span>
+            `;
+            document.getElementById('saveProductBtn').textContent = 'រក្សាទុកការកែប្រែ';
+
+            const modal = document.getElementById('addProductModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeProductModal() {
+            const modal = document.getElementById('addProductModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('productForm').reset();
+            pendingUploadedDataUrl = null;
+        }
+
+        function handleImageFilePreview(event) {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 450;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > h && w > maxDim) {
+                        h = Math.round((h * maxDim) / w);
+                        w = maxDim;
+                    } else if (h > maxDim) {
+                        w = Math.round((w * maxDim) / h);
+                        h = maxDim;
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    pendingUploadedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+                    document.getElementById('productImagePreview').src = pendingUploadedDataUrl;
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function handleImageUrlPreview(url) {
+            if (!pendingUploadedDataUrl && url.trim()) {
+                document.getElementById('productImagePreview').src = url.trim();
+            }
+        }
+
+        function handleSaveProduct(event) {
+            event.preventDefault();
+            
+            const editId = document.getElementById('editProductId').value.trim();
+            const sku = document.getElementById('prodSku').value.trim();
+            const unit = document.getElementById('prodUnit').value.trim() || 'ដុំ';
+            const name = document.getElementById('prodName').value.trim();
+            const category = document.getElementById('prodCategory').value.trim() || 'សម្ភារៈទូទៅ';
+            const imageUrl = document.getElementById('prodImageUrl').value.trim();
+
+            if (editId) {
+                // Update existing product
+                const index = products.findIndex(p => p.id === editId);
+                if (index !== -1) {
+                    const existing = products[index];
+                    let finalImage = existing.image;
+                    if (pendingUploadedDataUrl) {
+                        finalImage = pendingUploadedDataUrl;
+                    } else if (imageUrl) {
+                        finalImage = imageUrl;
+                    }
+
+                    products[index] = {
+                        ...existing,
+                        sku,
+                        name,
+                        category,
+                        unit,
+                        image: finalImage
+                    };
+                    saveProducts();
+                    renderCategoryFilters();
+                    renderProducts();
+                    closeProductModal();
+                    showToast(`បានកែប្រែ "${name}" រួចរាល់!`);
+                }
+            } else {
+                // Add new product
+                const finalImage = pendingUploadedDataUrl || imageUrl || `https://placehold.co/400x300/e0f2fe/0369a1?text=${encodeURIComponent(sku)}`;
+                const newProduct = {
+                    id: 'prod_' + Date.now(),
+                    sku,
+                    name,
+                    category,
+                    unit,
+                    image: finalImage
+                };
+
+                products.unshift(newProduct);
+                saveProducts();
+                renderCategoryFilters();
+                renderProducts();
+                closeProductModal();
+                showToast(`បានបន្ថែម "${name}" ចូលបញ្ជី!`);
+            }
+        }
+
+        function promptDeleteProduct(id) {
+            const product = products.find(p => p.id === id);
+            if (!product) return;
+
+            pendingDeleteProductId = id;
+            document.getElementById('deleteTargetName').textContent = `[${product.sku}] ${product.name}`;
+            const modal = document.getElementById('deleteConfirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            lucide.createIcons();
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteProductId = null;
+            const modal = document.getElementById('deleteConfirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function executeDeleteProduct() {
+            if (!pendingDeleteProductId) return;
+            products = products.filter(p => p.id !== pendingDeleteProductId);
+            delete cart[pendingDeleteProductId];
+            saveProducts();
+            saveCart();
+            renderCategoryFilters();
+            renderProducts();
+            updateTotalsUI();
+            closeDeleteModal();
+            showToast('បានលុបមុខទំនិញចេញពីបញ្ជីរួចរាល់');
+        }
+
+        function resetToDefaultCatalog() {
+            products = [...DEFAULT_PRODUCTS];
+            cart = {};
+            saveProducts();
+            saveCart();
+            resetFilters();
+            updateTotalsUI();
+            showToast('បានស្តារបញ្ជីទំនិញគំរូដើមឡើងវិញ!');
+        }
+
+        // ==========================================
+        // 7. TOAST NOTIFICATION HELPER
+        // ==========================================
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const msgEl = document.getElementById('toastMessage');
+            msgEl.textContent = message;
+
+            toast.classList.remove('translate-x-full', 'opacity-0');
+            toast.classList.add('translate-x-0', 'opacity-100');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('translate-x-0', 'opacity-100');
+                toast.classList.add('translate-x-full', 'opacity-0');
+            }, 3000);
+        }
+    </script>
+</body>
+</html>
